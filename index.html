@@ -36,6 +36,7 @@ textarea{width:100%;min-height:54px;background:var(--bg);color:var(--tx);border:
 .add input{flex:1;min-width:0;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font:inherit}
 .fl{background:var(--card);border:1px solid var(--bd);border-left:3px solid var(--bad);border-radius:8px;padding:6px 10px;margin:6px 0}
 .fl.d{border-left-color:var(--ok);opacity:.7}
+.gh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);border-left:4px solid;padding:2px 8px;margin:14px 0 4px}
 h2{font-size:14px;margin:14px 0 0;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
 </style></head><body><main>
 <div class="row" style="justify-content:space-between"><h1>Java Backend · 30-Day Plan</h1><button id="th">Theme</button></div>
@@ -109,7 +110,7 @@ try{
 const g=await fetch(u+'?ref='+encodeURIComponent(C.b),{headers:H,cache:'no-store'});let rm=null;sha=null;
 if(g.status==404){}else if(!g.ok)throw new Error(g.status+' '+((await g.json()).message||''));
 else{const j=await g.json();sha=j.sha;rm=JSON.parse(dec(j.content))}
-if(rm&&rm.days&&(rm.updated||0)>(S.updated||0)){S=rm;store();render();ss('Pulled newer data from GitHub ✓')}
+if(rm&&rm.days&&(rm.updated||0)>(S.updated||0)){S=rm;if(addQ())save();else store();render();ss('Pulled newer data from GitHub ✓')}
 else if(!rm||(rm.updated||0)<(S.updated||0)){
 const b={message:'tracker update',content:enc(JSON.stringify(S)),branch:C.b};if(sha)b.sha=sha;
 const pr=await fetch(u,{method:'PUT',headers:H,body:JSON.stringify(b)});
@@ -135,7 +136,7 @@ if(tab=='plan'){
 S.days.filter(d=>!wk||Math.ceil(d.n/7)==wk||(wk==4&&d.n>21)).forEach(d=>{
 const k=d.tasks.filter(t=>t.done).length;
 h+=`<details data-d="${d.n}" class="${dayDone(d)?'done':''}" ${open.has(d.n)?'open':''}><summary><span class="dn">Day ${d.n}</span><input class="title" data-a="dt" data-d="${d.n}" value="${E(d.t)}"><span class="pill">${dayDone(d)?'✓ ':''}${k}/${d.tasks.length}</span></summary><div class="body">`+
-d.tasks.map(t=>`<div class="t ${t.done?'d':''}"><input type="checkbox" data-a="ck" data-d="${d.n}" data-i="${t.id}" ${t.done?'checked':''}><input type="text" data-a="tt" data-d="${d.n}" data-i="${t.id}" value="${E(t.t)}"><button class="ic" title="Add to failed list" data-a="fl" data-d="${d.n}" data-i="${t.id}">⚑</button><button class="ic" title="Delete" data-a="del" data-d="${d.n}" data-i="${t.id}">×</button></div>`).join('')+
+d.tasks.map((t,x)=>GH(d,x)+`<div class="t ${t.done?'d':''}"><input type="checkbox" data-a="ck" data-d="${d.n}" data-i="${t.id}" ${t.done?'checked':''}><input type="text" data-a="tt" data-d="${d.n}" data-i="${t.id}" value="${E(t.t)}"><button class="ic" title="Add to failed list" data-a="fl" data-d="${d.n}" data-i="${t.id}">⚑</button><button class="ic" title="Delete" data-a="del" data-d="${d.n}" data-i="${t.id}">×</button></div>`).join('')+
 `<div class="row"><button data-a="addt" data-d="${d.n}">+ Add task</button></div><textarea placeholder="Remarks for this day…" data-a="nt" data-d="${d.n}">${E(d.note)}</textarea></div></details>`});
 }else{
 h+=`<div class="add row"><input id="nf" placeholder="Add a question or topic you struggled with…"><button data-a="addf">Add</button></div>`;
@@ -156,7 +157,7 @@ else if(a=='load'){try{const o=JSON.parse(document.getElementById('bkt').value);
 else if(a=='reset'){if(++rs<2)return;S=def();rs=0;save();bk=false}
 else if(a=='fl'){const t=tk(n,i);S.failed.push({id:uid(),t:t.t,day:n,done:false,r:''});save()}
 else if(a=='del'){const d=dy(n);d.tasks=d.tasks.filter(t=>t.id!=i);save()}
-else if(a=='addt'){dy(n).tasks.push({id:uid(),t:'New task',done:false});save();open.add(n)}
+else if(a=='addt'){dy(n).tasks.push({id:uid(),t:'New task',g:'Extra · My tasks',done:false});save();open.add(n)}
 else if(a=='addf'){const v=document.getElementById('nf').value.trim();if(!v)return;S.failed.push({id:uid(),t:v,day:0,done:false,r:''});save()}
 else if(a=='fdel'){S.failed=S.failed.filter(f=>f.id!=i);save()}
 else if(a=='sy'){sy=!sy}else if(a=='cfg'){rc();sy=false;syncNow()}else if(a=='sync'){rc();syncNow();return}else return;
@@ -166,5 +167,217 @@ if(a=='wk'){wk=+el.value;render();return}
 if(a=='ck'){tk(n,i).done=el.checked}else if(a=='tt'){tk(n,i).t=el.value}else if(a=='dt'){dy(n).t=el.value}
 else if(a=='nt'){dy(n).note=el.value}else if(a=='fck'){fi(i).done=el.checked}else if(a=='ft'){fi(i).t=el.value}else if(a=='fr'){fi(i).r=el.value}
 save();if(a=='ck'||a=='fck')render();else{/* keep focus */}});
+const QT={};`1|Two Sum; 3Sum; 4Sum; pair with target sum
+2|Max subarray sum; max product subarray; best time to buy/sell stock
+3|Move zeroes; rotate array; product of array except self
+4|Merge sorted arrays; remove duplicates in-place; sort 0s, 1s, 2s
+5|Missing number; duplicate number; all disappeared numbers
+6|Subarray sum equals K; longest subarray with given sum; fixed-size window max sum
+7|Set matrix zeroes; rotate matrix 90 degrees; spiral traversal
+8|Merge intervals; insert interval; non-overlapping intervals
+9|Reverse words in a string; reverse vowels; valid palindrome
+10|Longest substring without repeating characters
+11|Longest repeating character replacement; minimum window substring
+12|Group anagrams; valid anagram; find all anagram indices
+13|Longest palindromic substring; count palindromic substrings
+14|String compression; implement atoi; longest common prefix
+15|Min chars to add to make palindrome; check string rotation
+16|Two Sum using HashMap; first unique character; frequency of elements
+17|Find duplicates; intersection of two arrays; longest consecutive sequence
+18|Subarray sum equals K; count zero-sum subarrays; prefix sum range queries
+19|Majority element; elements appearing more than n/3 times
+20|Design LRU cache; design LFU cache; explain HashMap-based implementation
+21|Container with most water; trapping rain water; 3Sum
+22|Remove duplicates from sorted array; pair with target in sorted array
+23|Binary search; first and last position; search in rotated sorted array
+24|Find minimum in rotated sorted array; find peak element
+25|Search a 2D matrix; median of two sorted arrays
+26|Allocate books / ship packages in D days; square root by binary search
+27|Reverse linked list (iterative + recursive); reverse in groups of K
+28|Detect cycle; find cycle start node; find middle node
+29|Merge two sorted lists; remove Nth node from end
+30|Add two numbers as linked lists; palindrome linked list
+31|Intersection of two linked lists; sort a linked list; flatten multilevel list
+32|Valid parentheses; min stack; queue using stacks
+33|Next greater element; next smaller element; daily temperatures
+34|Largest rectangle in histogram; maximal rectangle in binary matrix
+35|Sliding window maximum; stock span problem
+36|Evaluate Reverse Polish Notation; simplify Unix path
+37|Inorder, preorder, postorder traversal; level-order traversal
+38|Max depth; diameter; balanced binary tree; invert binary tree
+39|Lowest common ancestor; validate BST; kth smallest in BST
+40|Path sum; maximum path sum; serialize/deserialize binary tree
+41|Top K frequent elements; Kth largest element; merge K sorted lists
+42|Median from data stream; connect nodes at same level
+43|Generate subsets; permutations; combination sum
+44|Generate balanced parentheses; letter combinations of phone number
+45|Word search; N-Queens; palindrome partitioning
+46|Activity selection; jump game; gas station; minimum platforms
+47|Meeting rooms; job sequencing; fractional knapsack
+48|BFS and DFS; number of islands; clone graph; course schedule / cycle detection
+49|Shortest path in unweighted graph; Dijkstra basics; topological sort
+50|Climbing stairs; house robber; coin change; longest increasing subsequence
+51|Longest common subsequence; edit distance; 0/1 knapsack basics
+52|Employee list: highest, second-highest, Nth-highest salary
+53|Highest-paid employee in each department
+54|Group employees by department; count per department
+55|Average salary and sum of salaries by department
+56|Partition employees by salary / age threshold
+57|Sort employees by salary desc and name asc
+58|Find duplicate numbers/strings and their frequency using Streams
+59|First non-repeating and first repeated character
+60|Frequency of each character / word in a string
+61|Flatten List<List<Integer>>; transform nested objects with flatMap
+62|Common elements of two lists; remove duplicates preserving order
+63|List to Map; handle duplicate keys with merge function
+64|Top 3 highest-paid employees; top N using sorted and limit
+65|Join names with delimiter; uppercase list of strings
+66|Separate even and odd; sum, average, min, max
+67|Longest string; strings beginning with a prefix
+68|map() vs flatMap(); filter() vs map(); findFirst() vs findAny()
+69|Intermediate vs terminal operations; lazy evaluation; short-circuiting
+70|How does a Stream pipeline execute? Can a stream be reused?
+71|Collectors.toMap(): what happens with duplicate keys?
+72|groupingBy() vs partitioningBy(); reducing() vs summingInt()
+73|Preserving encounter order; ordered vs unordered streams
+74|Stream vs parallelStream; ForkJoinPool and thread-safety risks
+75|Handling checked exceptions inside lambdas
+76|IntStream, LongStream, DoubleStream; boxing overhead
+77|When to prefer a loop over Streams
+78|ArrayList vs LinkedList; HashSet vs TreeSet vs LinkedHashSet
+79|HashMap vs Hashtable vs ConcurrentHashMap
+80|HashMap internals: collisions, resizing, treeification
+81|equals()/hashCode() contract; mutable keys in HashMap
+82|Comparable vs Comparator; fail-fast vs fail-safe iterators
+83|How does ConcurrentHashMap provide thread safety?
+84|Collection vs Collections; List vs Set vs Map
+85|Generics, wildcards, extends vs super, type erasure
+86|Java 8: lambdas, functional interfaces, default/static methods, Optional, Streams, Date-Time API
+87|Java 9: modules, JShell, factory methods, private interface methods
+88|Java 10: var and its limitations
+89|Java 11: HttpClient, String utility methods, single-file execution
+90|Java 14 switch expressions and yield; Java 15 text blocks
+91|Java 16: records and pattern matching for instanceof
+92|Java 17: sealed classes, records, pattern matching; LTS changes
+93|Java 21: virtual threads, record patterns, switch patterns, sequenced collections
+94|Which Java 17/21 features have you used in production and what problem did they solve?
+95|Abstraction, encapsulation, inheritance, polymorphism with backend examples
+96|Overloading vs overriding; compile-time vs runtime polymorphism
+97|Interface vs abstract class; composition vs inheritance
+98|Immutable class design; String immutability and String pool
+99|== vs equals(); final vs finally vs finalize(); static keyword
+100|Checked vs unchecked exceptions; custom exceptions; try-with-resources
+101|Shallow vs deep copy; cloning; serialization basics
+102|JVM memory areas; heap vs stack; metaspace; class loading
+103|JIT compiler; garbage collection; G1 vs ZGC basics
+104|Investigating memory leak, high CPU, high GC, OutOfMemoryError
+105|Process vs thread; thread lifecycle; Runnable vs Callable
+106|synchronized vs volatile; intrinsic lock vs ReentrantLock
+107|AtomicInteger and CAS; race condition; deadlock and livelock
+108|wait/notify/notifyAll; sleep() vs wait()
+109|ExecutorService; pool sizing; rejection policies; graceful shutdown
+110|Future vs CompletableFuture; thenApply vs thenCompose; allOf vs anyOf
+111|ConcurrentHashMap internals; BlockingQueue; producer-consumer
+112|CountDownLatch vs CyclicBarrier vs Semaphore
+113|ThreadLocal use cases and memory-leak risks
+114|Virtual vs platform threads; when not to use virtual threads
+115|What problem does Spring solve? IoC and Dependency Injection
+116|BeanFactory vs ApplicationContext; bean lifecycle and callbacks
+117|@Component vs @Service vs @Repository vs @Controller
+118|@Bean vs @Component; @Configuration and proxyBeanMethods
+119|Constructor vs setter vs field injection; why constructor is preferred
+120|Singleton, prototype, request, session scopes
+121|@Primary vs @Qualifier; @Lazy; circular dependency resolution
+122|Spring Boot auto-configuration; @Conditional annotations
+123|Boot starters; embedded server; startup lifecycle
+124|Profiles and externalized configuration
+125|Request flow: DispatcherServlet to controller and response
+126|Filter vs HandlerInterceptor vs AOP; order and use cases
+127|@Controller vs @RestController; @RequestParam vs @PathVariable vs @RequestBody
+128|POST vs PUT vs PATCH; idempotency; safe and idempotent methods
+129|Design pagination, sorting, filtering, API versioning
+130|Global exception handling with @ControllerAdvice / @ExceptionHandler
+131|Bean Validation: @Valid vs @Validated; custom validators
+132|Securing REST APIs: JWT, OAuth2, authentication vs authorization
+133|CORS vs CSRF; Spring Security filter chain
+134|API rate limiting and request correlation IDs
+135|How @Transactional works: proxies and self-invocation
+136|Propagation: REQUIRED, REQUIRES_NEW, SUPPORTS, MANDATORY, NOT_SUPPORTED
+137|Isolation levels; dirty, non-repeatable, phantom reads
+138|Rollback rules; checked vs unchecked behavior
+139|Optimistic vs pessimistic locking; @Version; lost updates
+140|Entity lifecycle; persistence context; dirty checking; flush vs commit
+141|Lazy vs eager; N+1 problem; fetch join and entity graphs
+142|Cascade types vs orphanRemoval; owning side
+143|JPQL vs native SQL vs derived queries vs Specification
+144|Testing controllers, services, repositories: JUnit, Mockito, MockMvc, Testcontainers
+145|Monolith vs microservices; when not to split a monolith
+146|Identifying service boundaries; DDD basics
+147|Database per service; why avoid shared databases
+148|REST vs gRPC vs messaging; sync vs async communication
+149|API Gateway, service discovery, load balancing, central config
+150|Service-to-service authentication and authorization
+151|Backward compatibility during API changes
+152|Timeout vs retry vs circuit breaker vs bulkhead; how they combine
+153|Retry with exponential backoff and jitter; when retries worsen an outage
+154|Fallback strategies; rate limiting; load shedding
+155|Saga: choreography vs orchestration; compensating transactions
+156|2PC vs Saga; why distributed transactions are hard
+157|Achieving idempotency: idempotency keys and deduplication
+158|At-most-once vs at-least-once vs effectively-once
+159|Outbox pattern; CDC; the dual-write problem
+160|CAP theorem; eventual vs strong consistency; quorum
+161|Distributed locks, leader election, clock skew, split-brain
+162|Kafka topics, partitions, offsets, brokers, replication, ISR
+163|Consumer groups; partition assignment; rebalancing; ordering
+164|Kafka delivery semantics; idempotent producer; transactions; exactly-once caveats
+165|Retry topic vs DLQ; poison messages; offset commit strategies
+166|Handling duplicate and out-of-order events
+167|Monitoring consumer lag; troubleshooting a growing backlog
+168|Redis cache-aside vs write-through; TTL and invalidation
+169|Cache stampede, penetration, hot keys, distributed caching
+170|Production: a slow downstream service; preventing cascading failure
+171|Production: sudden rise in latency, errors or Kafka lag; how to investigate
+172|EC2 vs ECS vs EKS vs Lambda; when to choose each
+173|Lambda: cold starts, concurrency, timeout, memory
+174|Lambda sync vs async invocation; retries and DLQ / destinations
+175|Deploying a Spring Boot service on EC2, ECS or EKS
+176|Docker layers, multi-stage builds, health checks, resource limits
+177|Kubernetes: pods, deployments, services, ingress, autoscaling
+178|Blue-green vs canary vs rolling; rollback strategy
+179|S3 storage classes, versioning, lifecycle, encryption, pre-signed URLs
+180|S3 event notifications; avoiding duplicate processing
+181|RDS vs DynamoDB; relational vs NoSQL modeling
+182|DynamoDB keys, GSI, LSI, hot partitions, capacity modes
+183|DynamoDB conditional writes, transactions, TTL, optimistic locking
+184|SQS Standard vs FIFO; visibility timeout, long polling, DLQ, redrive
+185|SNS vs SQS; fan-out; SNS to SQS
+186|EventBridge vs SNS vs SQS; event-driven use cases
+187|Kinesis vs Kafka; shards, ordering, consumer scaling
+188|IAM users, roles, policies, least privilege, role assumption
+189|Secrets Manager vs SSM Parameter Store vs KMS
+190|Envelope encryption; encrypting data in S3 and RDS
+191|VPC, public/private subnets, route tables, NAT Gateway, Security Groups
+192|ALB vs NLB; health checks and target groups
+193|CloudWatch Logs, Metrics, Alarms, dashboards; custom metrics
+194|CloudTrail vs CloudWatch; tracing with X-Ray / OpenTelemetry
+195|Troubleshooting Lambda timeout, throttling, OOM, permission errors
+196|Designing a highly available, fault-tolerant backend on AWS
+197|Managing infrastructure with CloudFormation / CDK and CI/CD`.split("\n").forEach(l=>{const i=l.indexOf("|");QT[+l.slice(0,i)]=l.slice(i+1)});
+const MP={"1": "1-2,16,52-57,78-85", "2": "3-4,17,58-62,86,95-101", "3": "5-6,18,63-77,102-104", "4": "7-8,19,105-108", "5": "9-10,109-110", "6": "11-12,21,111-113", "7": "13-14,22,87-94,114", "8": "15,115-121", "9": "23-24,122-126", "10": "25-27,127-131", "11": "28-29,132-134", "12": "30-31,135-138", "13": "32-33,139-143", "14": "34,144", "15": "35-36,145-151", "16": "37-38,152-154", "17": "39-40,155-159", "18": "41-42,160-163", "19": "43-44,164-167", "20": "20,45,168-171", "21": "46-47", "22": "48", "23": "49,172-178", "24": "50,179-187", "25": "51,188-197"},PQ=["Walk through one backend service you owned: APIs, data model, traffic, dependencies", "Describe a production incident: root cause and permanent fix", "A performance improvement you delivered; how you measured before and after", "How did you handle schema changes without downtime?", "A design decision you changed after finding a scaling or reliability issue", "How do you review code, mentor engineers, ensure quality across services?"];
+const ids=x=>x.split(",").flatMap(z=>{const[a,b]=z.split("-").map(Number);return b?Array.from({length:b-a+1},(_,i)=>a+i):[a]});
+const SEC=[[1,8,"DSA · Arrays & Matrices"],[9,15,"DSA · Strings & Sliding Window"],[16,20,"DSA · HashMap, HashSet & Prefix Sum"],[21,26,"DSA · Two Pointers & Binary Search"],[27,31,"DSA · Linked List"],[32,36,"DSA · Stack, Queue & Monotonic Stack"],[37,42,"DSA · Trees, BST & Heap"],[43,47,"DSA · Recursion, Backtracking & Greedy"],[48,51,"DSA · Graphs & Dynamic Programming"],[52,67,"Streams · Coding problems"],[68,77,"Streams · Concepts"],[78,85,"Java · Collections & Generics"],[86,94,"Java · Version features (8 to 21)"],[95,104,"Java · OOP & JVM"],[105,114,"Java · Multithreading & Concurrency"],[115,124,"Spring · Core & Boot"],[125,134,"Spring · MVC, REST & Security"],[135,144,"Spring · Transactions, JPA & Testing"],[145,151,"Microservices · Architecture"],[152,161,"Microservices · Reliability & Consistency"],[162,171,"Microservices · Kafka, Redis & Production"],[172,178,"AWS · Compute & Deployment"],[179,187,"AWS · Storage, DB & Messaging"],[188,197,"AWS · Security & Operations"]];
+const CC={DSA:"#2f6fed",Streams:"#1f9d55",Java:"#d9822b",Spring:"#7b5cd6",Microservices:"#d64f8a",AWS:"#c99a00",Project:"#6b6b66",Extra:"#00a3a3",Revision:"#888"};
+const EX={1:["Write a simple HashMap from scratch"],5:["Write a custom thread pool"],6:["Write a producer-consumer"],7:["Weekly review: explain the week aloud"],12:["Build a @Transactional self-invocation demo"],13:["Reproduce the N+1 problem and fix it"],14:["SQL: indexes, query plans, joins, deadlocks, zero-downtime migrations","Weekly review"],21:["LLD: SOLID and Singleton / Factory / Builder / Strategy / Observer","LLD problem: parking lot","LLD problem: rate limiter","Weekly review"],22:["HLD: URL shortener","HLD: notification system","Sharding, replication, caching layers"],26:["Write 5 STAR stories (incident, performance win, design change, schema migration, mentoring)","Prepare resume deep-dives"],27:["Mock 1: DSA + rapid-fire core Java and concurrency"],28:["Mock 2: Spring, JPA, microservices rapid-fire + one LLD"],29:["Mock 3: HLD + project discussion; fix weak spots"],30:["Light revision of cheat sheet and failed list","Rest"]};
+const sec=i=>SEC.find(r=>i>=r[0]&&i<=r[1])[2];
+function GH(d,x){const g=d.tasks[x].g||"",p=x?d.tasks[x-1].g||"":null;return g&&g!==p?'<div class="gh" style="border-left-color:'+(CC[g.split(" · ")[0]]||"#888")+'">'+E(g)+'</div>':''}
+function addQ(){if(S.v===2)return false;const old={};S.days.forEach(d=>d.tasks.forEach(t=>old[t.t]=t.done));
+S.days.forEach(d=>{const T=[],mk=(g,t,k)=>T.push({id:uid(),t,g,done:!!old[k||t]});
+(MP[d.n]?ids(MP[d.n]):[]).forEach(i=>mk(sec(i),"Q"+i+" · "+QT[i],"Q"+i+": "+QT[i]));
+if(d.n==26)PQ.forEach((t,i)=>mk("Project · Discussion","P"+(i+1)+" · "+t,"Project Q"+(i+1)+": "+t));
+(EX[d.n]||[]).forEach(t=>mk("Extra · Hands-on / Practice",t));
+if(d.n>1)mk("Revision","Recap yesterday’s topic aloud (2 min)");
+d.tasks=T});S.v=2;return true}
+if(addQ())save();
 render();syncNow();
 </script></body></html>
