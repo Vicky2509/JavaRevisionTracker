@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Java Backend 30-Day Tracker</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--tx:#1d1d1b;--mu:#6b6b66;--bd:#e2e2dc;--ac:#2f6fed;--ok:#1f9d55;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161618;--card:#202024;--tx:#ececea;--mu:#9a9a94;--bd:#33333a;--ac:#6b9bff;--ok:#43c37a;--bad:#ff7a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161618;--card:#202024;--tx:#ececea;--mu:#9a9a94;--bd:#33333a;--ac:#6b9bff;--ok:#43c37a;--bad:#ff7a7a;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.ic{padding:2px 8px;border:none;background:none;color:var(--mu)}
+button.ic:hover{color:var(--bad)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;margin:8px 0}
+details.done{border-color:var(--ok)}
+summary{padding:10px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+.dn{font-weight:600;min-width:52px}
+.pill{margin-left:auto;font-size:12px;color:var(--mu);white-space:nowrap}
+.body{padding:4px 12px 12px}
+.t{display:flex;gap:6px;align-items:center;padding:3px 0}
+.t input[type=text],.title{flex:1;min-width:0;background:transparent;border:1px solid transparent;color:var(--tx);font:inherit;padding:4px 6px;border-radius:6px}
+.t input[type=text]:hover,.t input[type=text]:focus,.title:hover,.title:focus{border-color:var(--bd);outline:none}
+.t.d input[type=text]{text-decoration:line-through;color:var(--mu)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ok);flex:none}
+.title{font-weight:600;padding:2px 6px}
+textarea{width:100%;min-height:54px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit;margin-top:6px}
+.add{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;margin:8px 0}
+.add input{flex:1;min-width:0;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font:inherit}
+.fl{background:var(--card);border:1px solid var(--bd);border-left:3px solid var(--bad);border-radius:8px;padding:6px 10px;margin:6px 0}
+.fl.d{border-left-color:var(--ok);opacity:.7}
+h2{font-size:14px;margin:14px 0 0;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between"><h1>Java Backend · 30-Day Plan</h1><button id="th">Theme</button></div>
+<div class="mu" id="stat"></div><div class="mu" id="ss"></div><div class="bar"><i id="pb"></i></div>
+<div class="row" id="tabs"></div>
+<div id="app"></div>
+<p class="mu">Saves on this device and syncs to your GitHub repo when configured (see Sync). Every text field is editable.</p>
+</main>
+<script>
+const K='java30';
+const D=[["HashMap & collections","HashMap internals, equals/hashCode, collections (Q78-85). Write a simple HashMap."],
+["OOP, immutability, Java 8","OOP, String pool, exceptions, Java 8 features (Q86, 95-101)."],
+["JVM, GC, debugging","JVM memory, GC, JIT, OOM / high CPU / high GC debugging (Q102-104)."],
+["synchronized, volatile, JMM","synchronized vs volatile, happens-before, CAS, deadlock, wait/notify (Q105-108)."],
+["Executors & CompletableFuture","Executors, pool sizing, rejection policies, CompletableFuture (Q109-110). Write a custom thread pool."],
+["Concurrent utilities","ConcurrentHashMap, BlockingQueue, latch/barrier/semaphore, ThreadLocal (Q111-113). Write producer-consumer."],
+["Java 9-21 & week 1 review","Java 9-21 features, virtual threads (Q87-94, 114). Review the whole week aloud."],
+["Spring core","IoC/DI, bean lifecycle, scopes, circular dependencies (Q115-121)."],
+["Boot internals & MVC flow","Auto-configuration, profiles, request flow, filter vs interceptor vs AOP (Q122-126)."],
+["REST design","HTTP methods, idempotency, validation, @ControllerAdvice, pagination (Q127-131)."],
+["Security","JWT, OAuth2, filter chain, CORS/CSRF, rate limiting (Q132-134)."],
+["@Transactional","Internals, propagation, isolation, rollback (Q135-138). Build a self-invocation demo."],
+["JPA","Lifecycle, N+1, lazy loading, locking, cascade (Q139-143). Reproduce N+1 and fix it."],
+["SQL, testing & week 2 review","Indexes, query plans, joins, deadlocks, zero-downtime migrations; testing (Q144). Weekly review."],
+["Microservices basics","Service boundaries, communication, API gateway (Q145-151)."],
+["Resilience","Timeout, retry, circuit breaker, bulkhead, backoff + jitter (Q152-154)."],
+["Saga, idempotency, outbox","Saga, 2PC, idempotency, delivery semantics, outbox (Q155-159)."],
+["CAP & Kafka basics","CAP, consistency, distributed locks (Q160-161); Kafka basics (Q162-163)."],
+["Kafka in depth","Semantics, DLQ, duplicates, out-of-order, consumer lag (Q164-167)."],
+["Redis & prod scenarios","Caching pitfalls (Q168-169); production scenarios (Q170-171)."],
+["LLD & week 3 review","SOLID, design patterns, parking lot, rate limiter. Weekly review."],
+["HLD","URL shortener, notification system, sharding, replication, caching layers."],
+["AWS compute","EC2/ECS/EKS/Lambda, deployments (Q172-178)."],
+["AWS data & messaging","S3, DynamoDB, SQS/SNS/Kinesis (Q179-187)."],
+["AWS security & observability","Q188-197. Skim; go deep on what is on your resume."],
+["STAR stories","Write 5 stories: incident, performance win, design change, schema migration, mentoring. Resume deep-dives."],
+["Mock 1","DSA plus rapid-fire core Java and concurrency."],
+["Mock 2","Spring, JPA, microservices rapid-fire, plus one LLD."],
+["Mock 3","HLD plus project discussion. Fix weak spots."],
+["Light revision & rest","Revise your cheat sheet and failed list. Rest."]];
+const R=[[1,4,"Arrays, prefix sum, HashMap (Q1-8, 16-19)"],[5,8,"Strings, sliding window, two pointers (Q9-15, 21-22)"],[9,12,"Binary search, linked list (Q23-31)"],[13,17,"Stack, monotonic stack, trees, BST (Q32-40)"],[18,21,"Heap, backtracking, greedy, LRU/LFU (Q41-47, 20)"],[22,25,"Graphs and basic DP (Q48-51)"],[26,30,"Mixed revision of failed or slow problems"]];
+const SX={1:"Streams: Q52-57",2:"Streams: Q58-62",3:"Streams: Q63-67 + skim concepts Q68-77"};
+const uid=()=>Math.random().toString(36).slice(2,8);
+function def(){return{failed:[],days:D.map(([t,m],i)=>{const n=i+1,r=R.find(r=>n>=r[0]&&n<=r[1]);
+const ex=SX[n]||(n<=14?"Streams: 2-3 problems + recap yesterday":"Recap yesterday’s topic aloud");
+return{n,t,note:"",tasks:[{id:uid(),t:"DSA: "+r[2]+" · 2 problems (1 new, 1 redo)",done:false},{id:uid(),t:m,done:false},{id:uid(),t:ex,done:false}]}})}}
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.days)S=def();
+let tab='plan',wk=0,open=new Set(),theme=null,bk=false;
+const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let sy=false,sha=null,pt=null,busy=false,C={o:'',r:'',p:'progress.json',b:'main',t:'',a:true};
+try{C=Object.assign(C,JSON.parse(localStorage.getItem(K+'cfg')))}catch(e){}
+const save=()=>{S.updated=Date.now();store();clearTimeout(pt);if(C.t&&C.a)pt=setTimeout(syncNow,4000)};
+const ss=m=>{document.getElementById('ss').textContent=m};
+const enc=t=>btoa(unescape(encodeURIComponent(t)));
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+function SP(){return `<div class="add"><div class="mu">Create a fine-grained GitHub token limited to ONE private repo with Contents: read and write. It is stored only on this device.</div>
+<div class="row" style="margin:6px 0"><input id="c_o" placeholder="GitHub username" value="${E(C.o)}"><input id="c_r" placeholder="repo name" value="${E(C.r)}"></div>
+<div class="row" style="margin:6px 0"><input id="c_p" placeholder="file path" value="${E(C.p)}"><input id="c_b" placeholder="branch" value="${E(C.b)}"></div>
+<div class="row" style="margin:6px 0"><input id="c_t" type="password" placeholder="token (github_pat_…)" value="${E(C.t)}"></div>
+<label class="mu"><input type="checkbox" id="c_a" ${C.a?'checked':''}> Auto-sync after changes</label>
+<div class="row" style="margin-top:6px"><button data-a="cfg">Save settings &amp; sync</button><button data-a="sync">Sync now</button></div></div>`}
+function rc(){const g=i=>{const e=document.getElementById(i);return e?e.value.trim():null};
+if(g('c_o')===null)return;C={o:g('c_o'),r:g('c_r'),p:g('c_p')||'progress.json',b:g('c_b')||'main',t:g('c_t'),a:document.getElementById('c_a').checked};
+try{localStorage.setItem(K+'cfg',JSON.stringify(C))}catch(e){}}
+async function syncNow(){
+if(!C.t||!C.o||!C.r){ss('Sync off. Open Sync to set up.');return}
+if(busy)return;busy=true;ss('Syncing…');
+const u=`https://api.github.com/repos/${C.o}/${C.r}/contents/${C.p}`,H={Authorization:'Bearer '+C.t,Accept:'application/vnd.github+json'};
+try{
+const g=await fetch(u+'?ref='+encodeURIComponent(C.b),{headers:H,cache:'no-store'});let rm=null;sha=null;
+if(g.status==404){}else if(!g.ok)throw new Error(g.status+' '+((await g.json()).message||''));
+else{const j=await g.json();sha=j.sha;rm=JSON.parse(dec(j.content))}
+if(rm&&rm.days&&(rm.updated||0)>(S.updated||0)){S=rm;store();render();ss('Pulled newer data from GitHub ✓')}
+else if(!rm||(rm.updated||0)<(S.updated||0)){
+const b={message:'tracker update',content:enc(JSON.stringify(S)),branch:C.b};if(sha)b.sha=sha;
+const pr=await fetch(u,{method:'PUT',headers:H,body:JSON.stringify(b)});
+if(!pr.ok)throw new Error(pr.status+' '+((await pr.json()).message||''));
+ss('Pushed to GitHub ✓ '+new Date().toLocaleTimeString())}
+else ss('Up to date ✓')
+}catch(e){ss('Sync failed (saved locally): '+e.message)}
+busy=false}
+window.addEventListener('online',syncNow);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const dayDone=d=>d.tasks.length>0&&d.tasks.every(t=>t.done);
+function render(){
+const all=S.days.flatMap(d=>d.tasks),dn=all.filter(t=>t.done).length,dd=S.days.filter(dayDone).length;
+document.getElementById('stat').textContent=dd+"/30 days done · "+dn+"/"+all.length+" tasks · "+S.failed.filter(f=>!f.done).length+" open in failed list";
+document.getElementById('pb').style.width=(all.length?dn/all.length*100:0)+"%";
+document.getElementById('tabs').innerHTML=
+`<button data-a="tab" data-v="plan" class="${tab=='plan'?'on':''}">Plan</button><button data-a="tab" data-v="fail" class="${tab=='fail'?'on':''}">Failed list (${S.failed.filter(f=>!f.done).length})</button>`+
+(tab=='plan'?`<select data-a="wk"><option value="0">All weeks</option>${[1,2,3,4].map(w=>`<option value="${w}" ${wk==w?'selected':''}>Week ${w}</option>`).join('')}</select>`:'')+
+`<button data-a="sy">Sync</button><button data-a="bk">Backup</button>`;
+let h=(sy?SP():'')+(bk?`<div class="add"><div class="mu">Copy this to save. To restore, paste saved data and press Load.</div><textarea id="bkt">${E(JSON.stringify(S))}</textarea><div class="row"><button data-a="load">Load</button><button data-a="reset">Reset to default (press twice)</button></div></div>`:'');
+if(tab=='plan'){
+S.days.filter(d=>!wk||Math.ceil(d.n/7)==wk||(wk==4&&d.n>21)).forEach(d=>{
+const k=d.tasks.filter(t=>t.done).length;
+h+=`<details data-d="${d.n}" class="${dayDone(d)?'done':''}" ${open.has(d.n)?'open':''}><summary><span class="dn">Day ${d.n}</span><input class="title" data-a="dt" data-d="${d.n}" value="${E(d.t)}"><span class="pill">${dayDone(d)?'✓ ':''}${k}/${d.tasks.length}</span></summary><div class="body">`+
+d.tasks.map(t=>`<div class="t ${t.done?'d':''}"><input type="checkbox" data-a="ck" data-d="${d.n}" data-i="${t.id}" ${t.done?'checked':''}><input type="text" data-a="tt" data-d="${d.n}" data-i="${t.id}" value="${E(t.t)}"><button class="ic" title="Add to failed list" data-a="fl" data-d="${d.n}" data-i="${t.id}">⚑</button><button class="ic" title="Delete" data-a="del" data-d="${d.n}" data-i="${t.id}">×</button></div>`).join('')+
+`<div class="row"><button data-a="addt" data-d="${d.n}">+ Add task</button></div><textarea placeholder="Remarks for this day…" data-a="nt" data-d="${d.n}">${E(d.note)}</textarea></div></details>`});
+}else{
+h+=`<div class="add row"><input id="nf" placeholder="Add a question or topic you struggled with…"><button data-a="addf">Add</button></div>`;
+const op=S.failed.filter(f=>!f.done),cl=S.failed.filter(f=>f.done);
+h+=`<h2>To redo (${op.length})</h2>`+(op.length?op.map(fr).join(''):'<div class="mu">Nothing here. Tap ⚑ on any task to add it.</div>');
+if(cl.length)h+=`<h2>Resolved (${cl.length})</h2>`+cl.map(fr).join('');
+}
+document.getElementById('app').innerHTML=h}
+function fr(f){return `<div class="fl ${f.done?'d':''}"><div class="t"><input type="checkbox" data-a="fck" data-i="${f.id}" ${f.done?'checked':''}><input type="text" data-a="ft" data-i="${f.id}" value="${E(f.t)}"><button class="ic" data-a="fdel" data-i="${f.id}">×</button></div><div class="mu" style="padding-left:30px">${f.day?'From Day '+f.day+' · redo around Day '+(f.day+3)+' · ':''}<input type="text" data-a="fr" data-i="${f.id}" value="${E(f.r||'')}" placeholder="remark" style="background:transparent;border:none;color:var(--mu);font:inherit;width:60%"></div></div>`}
+const dy=n=>S.days.find(d=>d.n==n),tk=(n,i)=>dy(n).tasks.find(t=>t.id==i),fi=i=>S.failed.find(f=>f.id==i);
+let rs=0;
+document.addEventListener('toggle',e=>{const n=e.target.dataset&&e.target.dataset.d;if(n&&e.target.tagName=='DETAILS')e.target.open?open.add(+n):open.delete(+n)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,n=+b.dataset.d,i=b.dataset.i;
+if(b.id=='th'){theme=theme=='dark'?'light':'dark';document.documentElement.dataset.theme=theme;return}
+if(a=='tab'){tab=b.dataset.v}
+else if(a=='bk'){bk=!bk}
+else if(a=='load'){try{const o=JSON.parse(document.getElementById('bkt').value);if(o.days&&o.failed){S=o;save();bk=false}}catch(x){return}}
+else if(a=='reset'){if(++rs<2)return;S=def();rs=0;save();bk=false}
+else if(a=='fl'){const t=tk(n,i);S.failed.push({id:uid(),t:t.t,day:n,done:false,r:''});save()}
+else if(a=='del'){const d=dy(n);d.tasks=d.tasks.filter(t=>t.id!=i);save()}
+else if(a=='addt'){dy(n).tasks.push({id:uid(),t:'New task',done:false});save();open.add(n)}
+else if(a=='addf'){const v=document.getElementById('nf').value.trim();if(!v)return;S.failed.push({id:uid(),t:v,day:0,done:false,r:''});save()}
+else if(a=='fdel'){S.failed=S.failed.filter(f=>f.id!=i);save()}
+else if(a=='sy'){sy=!sy}else if(a=='cfg'){rc();sy=false;syncNow()}else if(a=='sync'){rc();syncNow();return}else return;
+render()});
+document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a,n=+el.dataset.d,i=el.dataset.i;if(!a)return;
+if(a=='wk'){wk=+el.value;render();return}
+if(a=='ck'){tk(n,i).done=el.checked}else if(a=='tt'){tk(n,i).t=el.value}else if(a=='dt'){dy(n).t=el.value}
+else if(a=='nt'){dy(n).note=el.value}else if(a=='fck'){fi(i).done=el.checked}else if(a=='ft'){fi(i).t=el.value}else if(a=='fr'){fi(i).r=el.value}
+save();if(a=='ck'||a=='fck')render();else{/* keep focus */}});
+render();syncNow();
+</script></body></html>
